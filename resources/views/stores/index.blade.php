@@ -743,7 +743,7 @@
                         }
                     });
                     jQuery.ajax({
-                        url: 'https://us-central1-' + projectId + '.cloudfunctions.net/deleteUser',
+                        url: 'https://us-central1-' + projectId + '.cloudfunctions.net/adminDeleteUser',
                         method: 'POST',
                         contentType: "application/json; charset=utf-8",
                         data: JSON.stringify(dataObject),

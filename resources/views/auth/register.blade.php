@@ -141,33 +141,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group row width-100">
-                            <div class="col-12">
-                                <h6>{{ trans("lang.know_your_cordinates") }} <a target="_blank"
-                                                                                href="https://www.latlong.net/">{{
-                                            trans("lang.latitude_and_longitude_finder") }}</a></h6>
-                            </div>
-                        </div>
-
-                        <div class="form-group row width-50">
-                            <label class="col-3 control-label">{{trans('lang.vendor_latitude')}}</label>
-                            <div class="col-7">
-                                <input class="form-control vendor_latitude" type="number" min="-90" max="90">
-                                <div class="form-text text-muted">
-                                    {{ trans("lang.vendor_latitude_help") }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group row width-50">
-                            <label class="col-3 control-label">{{trans('lang.vendor_longitude')}}</label>
-                            <div class="col-7">
-                                <input class="form-control vendor_longitude" type="number" min="-180" max="180">
-                                <div class="form-text text-muted">
-                                    {{ trans("lang.vendor_longitude_help") }}
-                                </div>
-                            </div>
-                        </div>
+                        @include('partials.store_location_picker')
 
                         <div class="form-group row width-50">
                             <label class="col-3 control-label">{{trans('lang.vendor_image')}}</label>

@@ -301,6 +301,19 @@
 
         var languages_list_main = [];
         var database = firebase.firestore();
+
+        // The adminDeleteUser Cloud Function (removes a deleted user's sign-in)
+        // only accepts calls carrying the admin's Firebase token.
+        var adminIdToken = null;
+        firebase.auth().onIdTokenChanged(function (user) {
+            adminIdToken = null;
+            if (user) user.getIdToken().then(function (token) { adminIdToken = token; });
+        });
+        jQuery.ajaxPrefilter(function (options, originalOptions, xhr) {
+            if (adminIdToken && options.url && options.url.indexOf('.cloudfunctions.net/adminDeleteUser') !== -1) {
+                xhr.setRequestHeader('Authorization', 'Bearer ' + adminIdToken);
+            }
+        });
         var geoFirestore = new GeoFirestore(database);
         var createdAtman = firebase.firestore.Timestamp.fromDate(new Date());
         var createdAt = { _nanoseconds: createdAtman.nanoseconds, _seconds: createdAtman.seconds };
@@ -807,6 +820,7 @@
         };
     </script>
     <script src="{{ asset('js/admin-fcm.js') }}?v={{ @filemtime(public_path('js/admin-fcm.js')) }}"></script>
+    @include('partials.new_vendor_bell')
     @endauth
 
     @yield('scripts')

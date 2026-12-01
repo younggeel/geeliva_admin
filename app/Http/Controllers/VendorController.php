@@ -15,6 +15,11 @@ class VendorController extends Controller
         return view("vendors.index");
     }
 
+    public function newSignups()
+    {
+        return view('vendors.new_signups');
+    }
+
     public function create(){
 
         return view('vendors.create');  

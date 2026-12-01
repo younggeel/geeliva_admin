@@ -73,6 +73,12 @@ $service_type = @$_COOKIE['service_type'];
                 </li>
                 @endif
 
+                <li><a class="waves-effect waves-dark" href="{!! url('vendors/new-signups') !!}" aria-expanded="false">
+                        <i class="ri-user-add-fill"></i>
+                        <span class="hide-menu">New sign-ups</span>
+                    </a>
+                </li>
+
                 @if (in_array('approve_vendors', $role_has_permission))
                 <li><a class="waves-effect waves-dark" href="{!! url('vendors/approved') !!}" aria-expanded="false">
                         <i class="ri-user-star-fill"></i>

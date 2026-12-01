@@ -88,34 +88,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-group row width-100">
-                                        <div class="col-12">
-                                            <h6>*{{ trans('lang.dont_know_your_coordinates') }} <a target="_blank" href="https://www.latlong.net/">{{ trans('lang.latitude_and_longitude_finder') }} </a></h6>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group row width-50">
-                                        <label class="col-3 control-label">{{ trans('lang.vendor_latitude') }}</label>
-                                        <div class="col-7">
-                                            <input type="text" class="form-control vendor_latitude" onkeypress="return chkAlphabets3(event,'error3')">
-                                            <div id="error3" class="err"></div>
-                                            <div class="form-text text-muted">
-                                                {{ trans('lang.vendor_latitude_help') }}
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="form-group row width-50">
-                                        <label class="col-3 control-label">{{ trans('lang.vendor_longitude') }}</label>
-                                        <div class="col-7">
-                                            <input type="text" class="form-control vendor_longitude" onkeypress="return chkAlphabets3(event,'error4')">
-                                            <div id="error4" class="err"></div>
-                                            <div class="form-text text-muted">
-                                                {{ trans('lang.vendor_longitude_help') }}
-                                            </div>
-                                        </div>
-                                    </div>
+                                    @include('partials.store_location_picker')
 
                                     <div class="form-group row width-100">
                                         <label class="col-3 control-label ">{{ trans('lang.vendor_description') }}</label>
@@ -1036,6 +1009,7 @@
                 }
                 $(".vendor_latitude").val(vendor.latitude);
                 $(".vendor_longitude").val(vendor.longitude);
+                if (window.storeLocationPicker) storeLocationPicker.sync();
                 $(".vendor_description").val(vendor.description);
                 if (vendor.section_id != undefined) {
                     $("#section_id").val(vendor.section_id);

@@ -266,7 +266,7 @@
                 $(".error_top").html("");
                 $(".error_top").append("<p>{{trans('lang.enter_coupon_code_already_exist_error')}}</p>");
                 window.scrollTo(0, 0);
-            } else if (discountType == "Percentage" && (discount >= 100 || discount < 0)) {
+            } else if (discountType == "Percentage" && (discount < 0 || discount > 100 || (discount == 100 && appliesTo != 'delivery'))) {
                 $(".error_top").show();
                 $(".error_top").html("");
                 $(".error_top").append("<p>{{trans('lang.enter_coupon_percentage_discount_error')}}</p>");

@@ -194,6 +194,23 @@ $service_type = @$_COOKIE['service_type'];
     </div>
     
     <ul class="navbar-nav my-lg-0">
+        @if (in_array('vendors', $role_has_permission) || in_array('approve_vendors', $role_has_permission) || in_array('pending_vendors', $role_has_permission))
+        {{-- New vendor sign-ups; filled by partials/new_vendor_bell --}}
+        <li class="nav-item dropdown" id="new_vendor_bell">
+            <a class="nav-link dropdown-toggle text-light waves-effect waves-dark position-relative" href="#" data-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false" title="New vendor sign-ups">
+                <i class="mdi mdi-bell-outline" style="font-size:22px"></i>
+                <span class="badge badge-danger" id="new_vendor_bell_count"
+                    style="display:none;position:absolute;top:8px;right:2px;font-size:10px;border-radius:10px"></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right scale-up" style="width:320px;max-width:90vw">
+                <h6 class="dropdown-header">New vendor sign-ups</h6>
+                <div id="new_vendor_bell_list"><div class="dropdown-item text-muted">Loading…</div></div>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-center" href="{{ url('vendors/new-signups') }}"><strong>See all and follow up</strong></a>
+            </div>
+        </li>
+        @endif
         <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle text-muted waves-effect waves-dark" href="" data-toggle="dropdown"
                 aria-haspopup="true" aria-expanded="false"><img src="{{ asset('/images/users/user-new.png') }}"

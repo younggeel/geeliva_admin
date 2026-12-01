@@ -296,6 +296,9 @@
         }
         var appliesTo = $("#coupon_applies_to").val() || 'items';
         var oneTimeUse = $(".coupon_one_time").is(":checked");
+        // Validate what was picked: "All stores" (__all__) is a valid choice and is
+        // only turned into "no store" when saving.
+        var selectedStore = vendorID;
         if (vendorID == '__all__') {
           vendorID = '';
         }
@@ -321,7 +324,7 @@
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.select_coupon_discountType_error')}}</p>");
                   window.scrollTo(0, 0);
-              } else if (vendorID == '') {
+              } else if (!selectedStore) {
                   $(".error_top").show();
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.select_store_error')}}</p>");
@@ -336,7 +339,7 @@
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.enter_coupon_code_already_exist_error')}}</p>");
                   window.scrollTo(0, 0);
-              } else if (discountType == "Percentage" && (discount >= 100 || discount < 0)) {
+              } else if (discountType == "Percentage" && (discount < 0 || discount > 100 || (discount == 100 && appliesTo != 'delivery'))) {
                   $(".error_top").show();
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.enter_coupon_percentage_discount_error')}}</p>");

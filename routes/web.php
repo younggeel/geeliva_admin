@@ -66,6 +66,10 @@ Route::middleware(['permission:approve_vendors,approve.vendors.list'])->group(fu
 Route::middleware(['permission:pending_vendors,pending.vendors.list'])->group(function () {
     Route::get('/vendors/pending', [App\Http\Controllers\VendorController::class, 'index'])->name('vendors.pending');
 });
+// New sign-ups to follow up and approve; for anyone who can see a vendor list.
+Route::middleware(['permission:vendors|approve_vendors|pending_vendors'])->group(function () {
+    Route::get('/vendors/new-signups', [App\Http\Controllers\VendorController::class, 'newSignups'])->name('vendors.new_signups');
+});
 Route::middleware(['permission:vendors,vendors.create'])->group(function () {
     Route::get('/vendors/create', [App\Http\Controllers\VendorController::class, 'create'])->name('vendors.create'); 
 });
@@ -307,7 +311,7 @@ Route::middleware(['permission:wallet-transaction,wallet-transaction'])->group(f
 Route::middleware(['permission:orders,orders'])->group(function () {
     Route::get('/refunds', [App\Http\Controllers\RefundController::class, 'index'])->name('refunds');
 });
-Route::post('order-status-notification', [App\Http\Controllers\OrderController::class, 'sendNotification'])->name('order-status-notification');
+Route::post('order-status-notification', [App\Http\Controllers\OrderController::class, 'sendNotification'])->middleware('permission:orders|parcel-orders|rental-orders|ondemand-bookings|rides|sos-rides')->name('order-status-notification');
 
 Route::middleware(['permission:god-eye,map'])->group(function () {
     Route::get('/map/multivendor', [App\Http\Controllers\MapController::class, 'multivendor'])->name('map.multivendor');
@@ -496,10 +500,10 @@ Route::middleware(['permission:general-notifications,notification'])->group(func
     Route::get('/notification', [App\Http\Controllers\NotificationController::class, 'index'])->name('notification');
 });
 
-Route::post('broadcastnotification', [App\Http\Controllers\NotificationController::class, 'broadcastnotification'])->name('broadcastnotification');
+Route::post('broadcastnotification', [App\Http\Controllers\NotificationController::class, 'broadcastnotification'])->middleware('permission:general-notifications')->name('broadcastnotification');
 Route::get('/booktable/{id}', [App\Http\Controllers\BookTableController::class, 'index'])->name('vendors.booktable');
 Route::get('/booktable/edit/{id}', [App\Http\Controllers\BookTableController::class, 'edit'])->name('booktable.edit');
-Route::post('/sendnotification', [App\Http\Controllers\BookTableController::class, 'sendnotification'])->name('sendnotification');
+Route::post('/sendnotification', [App\Http\Controllers\BookTableController::class, 'sendnotification'])->middleware('permission:advertisements|advertisements-list|stores|drivers-document|owners-document|vendors-document')->name('sendnotification');
 
 Route::middleware(['permission:payout-request-driver,payout-request.driver'])->group(function () {
     Route::get('/payoutRequests/drivers', [App\Http\Controllers\PayoutRequestController::class, 'index'])->name('payoutRequests.drivers');
@@ -584,7 +588,7 @@ Route::middleware(['permission:rental-vehicle,rental-vehicle.view'])->group(func
 Route::middleware(['permission:footer,footerTemplate'])->group(function () {
     Route::get('footerTemplate', [App\Http\Controllers\SettingsController::class, 'footerTemplate'])->name('footerTemplate');
 });
-Route::post('complaint_notification', [App\Http\Controllers\RideController::class, 'complaintNotification'])->name('complaint_notification');
+Route::post('complaint_notification', [App\Http\Controllers\RideController::class, 'complaintNotification'])->middleware('permission:complaints')->name('complaint_notification');
 Route::middleware(['permission:cms,cms'])->group(function () {
     Route::get('cms', [App\Http\Controllers\CmsController::class, 'index'])->name('cms');
 });
@@ -604,7 +608,7 @@ Route::middleware(['permission:dynamic-notifications,dynamic-notification.index'
 Route::middleware(['permission:dynamic-notifications,dynamic-notification.save'])->group(function () {
     Route::get('dynamic-notification/save/{id?}', [App\Http\Controllers\DynamicNotificationController::class, 'save'])->name('dynamic-notification.save');
 });
-Route::get('dynamic-notification/delete/{id}', [App\Http\Controllers\DynamicNotificationController::class, 'delete'])->name('dynamic-notification.delete');
+Route::get('dynamic-notification/delete/{id}', [App\Http\Controllers\DynamicNotificationController::class, 'delete'])->middleware('permission:dynamic-notifications')->name('dynamic-notification.delete');
 Route::middleware(['permission:tax,tax'])->group(function () {
     Route::get('/tax', [App\Http\Controllers\TaxController::class, 'index'])->name('tax');
 });
@@ -622,7 +626,7 @@ Route::middleware(['permission:email-template,email-templates.index'])->group(fu
 Route::middleware(['permission:email-template,email-templates.edit'])->group(function () {
     Route::get('email-templates/save/{id?}', [App\Http\Controllers\SettingsController::class, 'emailTemplatesSave'])->name('email-templates.save');
 });
-Route::get('email-templates/delete/{id}', [App\Http\Controllers\SettingsController::class, 'emailTemplatesDelete'])->name('email-templates.delete');
+Route::get('email-templates/delete/{id}', [App\Http\Controllers\SettingsController::class, 'emailTemplatesDelete'])->middleware('permission:email-template')->name('email-templates.delete');
 
 Route::post('send-email', [App\Http\Controllers\SendEmailController::class, 'sendMail'])->name('sendMail');
 
@@ -765,8 +769,8 @@ Route::middleware(['permission:payout-request-provider,payout-request.provider']
 });
 
 Route::post('store-firebase-service', [App\Http\Controllers\HomeController::class,'storeFirebaseService'])->name('store-firebase-service');
-Route::post('pay-to-user', [App\Http\Controllers\UserController::class,'payToUser'])->middleware('auth')->name('pay.user');
-Route::post('check-payout-status', [App\Http\Controllers\UserController::class,'checkPayoutStatus'])->middleware('auth')->name('check.payout.status');
+Route::post('pay-to-user', [App\Http\Controllers\UserController::class,'payToUser'])->middleware(['auth', 'permission:payout-request-driver|payout-request-owner|payout-request-provider|payout-request-vendor'])->name('pay.user');
+Route::post('check-payout-status', [App\Http\Controllers\UserController::class,'checkPayoutStatus'])->middleware(['auth', 'permission:payout-request-driver|payout-request-owner|payout-request-provider|payout-request-vendor'])->name('check.payout.status');
 
 Route::middleware(['permission:subscription-plans,subscription-plans'])->group(function () {
     Route::get('/subscription-plans', [App\Http\Controllers\SubscriptionPlanController::class, 'index'])->name('subscription-plans.index');
@@ -813,7 +817,7 @@ Route::middleware(['permission:deliveryman,deliveryman'])->group(function () {
 });
 
 
-Route::post('/send-ad-notification', [App\Http\Controllers\AdvertisementsController::class, 'sendNotification'])->name('advertisement.sendnotification');
+Route::post('/send-ad-notification', [App\Http\Controllers\AdvertisementsController::class, 'sendNotification'])->middleware('permission:advertisements|advertisements-list')->name('advertisement.sendnotification');
 
 Route::middleware(['permission:zone,zone.list'])->group(function () {
     Route::get('zone', [App\Http\Controllers\ZoneController::class, 'index'])->name('zone');
