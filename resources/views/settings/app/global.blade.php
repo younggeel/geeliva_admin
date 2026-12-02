@@ -639,6 +639,35 @@
 
                     <fieldset>
 
+                        <legend><i class="mr-3 mdi mdi-moped"></i>Rider hours</legend>
+
+                        <p class="col-12">Outside these hours (Cameroon time) the customer app shows "No riders available" and takes no delivery orders.</p>
+
+                        <div class="form-group row width-100">
+                            <div class="form-check">
+                                <input type="checkbox" id="rider_hours_enabled">
+                                <label class="col-3 control-label" for="rider_hours_enabled">Turn on the rider hours notice</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group row width-50">
+                            <label class="col-3 control-label">Riders start</label>
+                            <div class="col-7">
+                                <input type="time" class="form-control rider_start">
+                            </div>
+                        </div>
+
+                        <div class="form-group row width-50">
+                            <label class="col-3 control-label">Riders stop</label>
+                            <div class="col-7">
+                                <input type="time" class="form-control rider_end">
+                            </div>
+                        </div>
+
+                    </fieldset>
+
+                    <fieldset>
+
                         <legend><i class="mr-3 mdi mdi-comment-alert"></i>{{ trans('lang.notification_setting') }}</legend>
 
                         <div class="form-group row width-100">
@@ -783,6 +812,13 @@
         var refCurrency = database.collection('currencies').where('isActive', '==', true);
 
         var refEmailSetting = database.collection('settings').doc("emailSetting");
+
+        database.collection('settings').doc('riderHours').get().then(function(snap) {
+            var riderHours = snap.data() || {};
+            $('#rider_hours_enabled').prop('checked', riderHours.enabled === true);
+            $('.rider_start').val(riderHours.start || '07:00');
+            $('.rider_end').val(riderHours.end || '20:00');
+        });
 
         var refNotificationSetting = database.collection('settings').doc("notification_setting");
 
@@ -1755,7 +1791,11 @@ if (globalSettings.defaultCountryCode) {
 
 
 
-                    database.collection('settings').doc("emailSetting").update({
+                    Promise.all([database.collection('settings').doc('riderHours').set({
+                        'enabled': $('#rider_hours_enabled').is(':checked'),
+                        'start': $('.rider_start').val() || '07:00',
+                        'end': $('.rider_end').val() || '20:00',
+                    }, {merge: true}), database.collection('settings').doc("emailSetting").update({
 
                         'fromName': fromName,
 
@@ -1771,7 +1811,7 @@ if (globalSettings.defaultCountryCode) {
 
                         'mailEncryptionType': "ssl",
 
-                    }).then(function(result) {
+                    })]).then(function(result) {
 
                         window.location.href = '{{ url('settings/app/globals') }}';
 
