@@ -415,75 +415,7 @@
         });
         // });
         $("#add-wallet-btn").click(function () {
-            var date = firebase.firestore.FieldValue.serverTimestamp();
-            var amount = $('#amount').val();
-            if (amount == '' || amount <= 0) {
-                $('#wallet_error').text('{{trans("lang.add_wallet_amount_error")}}');
-                return false;
-            }
-            var note = $('#note').val();
-            database.collection('users').where('id', '==', id).get().then(async function (snapshot) {
-                if (snapshot.docs.length > 0) {
-                    var data = snapshot.docs[0].data();
-                    var walletAmount = 0;
-                    if (data.hasOwnProperty('wallet_amount') && !isNaN(data.wallet_amount) && data.wallet_amount != null) {
-                        walletAmount = data.wallet_amount;
-                    }
-                    var user_id = data.id;
-                    var newWalletAmount = parseFloat(walletAmount) + parseFloat(amount);
-                    database.collection('users').doc(id).update({
-                        'wallet_amount': newWalletAmount
-                    }).then(function (result) {
-                        var tempId = database.collection("tmp").doc().id;
-                        database.collection('wallet').doc(tempId).set({
-                            'amount': parseFloat(amount),
-                            'date': date,
-                            'isTopUp': true,
-                            'id': tempId,
-                            'order_id': '',
-                            'payment_method': 'Wallet',
-                            'payment_status': 'success',
-                            'user_id': user_id,
-                            'note': note,
-                            'transactionUser': "driver",
-                        }).then(async function (result) {
-                            if (currencyAtRight) {
-                                amount = parseInt(amount).toFixed(decimal_degits) + "" + currentCurrency;
-                                newWalletAmount = newWalletAmount.toFixed(decimal_degits) + "" + currentCurrency;
-                            } else {
-                                amount = currentCurrency + "" + parseInt(amount).toFixed(decimal_degits);
-                                newWalletAmount = currentCurrency + "" + newWalletAmount.toFixed(decimal_degits);
-                            }
-                            var formattedDate = new Date();
-                            var month = formattedDate.getMonth() + 1;
-                            var day = formattedDate.getDate();
-                            var year = formattedDate.getFullYear();
-                            month = month < 10 ? '0' + month : month;
-                            day = day < 10 ? '0' + day : day;
-                            formattedDate = day + '-' + month + '-' + year;
-                            var message = emailTemplatesData.message;
-                            message = message.replace(/{username}/g, data.firstName + ' ' + data.lastName);
-                            message = message.replace(/{date}/g, formattedDate);
-                            message = message.replace(/{amount}/g, amount);
-                            message = message.replace(/{paymentmethod}/g, 'Wallet');
-                            message = message.replace(/{transactionid}/g, tempId);
-                            message = message.replace(/{newwalletbalance}/g, newWalletAmount);
-                            emailTemplatesData.message = message;
-                            var url = "{{url('send-email')}}";
-                            if(data.email != '' && data.email != null){
-                            var sendEmailStatus = await sendEmail(url, emailTemplatesData.subject, emailTemplatesData.message, [data.email]);
-                            if (sendEmailStatus) {
-                                window.location.reload();
-                            }
-                        }else{
-                            window.location.reload();
-                        }
-                        })
-                    })
-                } else {
-                    $('#user_account_not_found_error').text('{{trans("lang.user_detail_not_found")}}');
-                }
-            });
+            adminWalletTopUp($(this), id, 'driver');
         });
     </script>
 @endsection

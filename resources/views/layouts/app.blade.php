@@ -410,27 +410,114 @@
             }
         });
         
+        // Resolves true whether or not the mail went out: callers must never
+        // stall on a mail server failure (await $.ajax rejects on HTTP errors).
         async function sendEmail(url, subject, message, recipients) {
             var checkFlag = false;
-            await $.ajax({
-                type: 'POST',
-                data: {
-                    subject: subject,
-                    message: btoa(message),
-                    recipients: recipients
-                },
-                url: url,
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (data) {
-                    checkFlag = true;
-                },
-                error: function (xhr, status, error) {
-                    checkFlag = true;
-                }
-            });
+            try {
+                await $.ajax({
+                    type: 'POST',
+                    data: {
+                        subject: subject,
+                        message: btoa(unescape(encodeURIComponent(message))),
+                        recipients: recipients
+                    },
+                    url: url,
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (data) {
+                        checkFlag = true;
+                    },
+                    error: function (xhr, status, error) {
+                        checkFlag = true;
+                    }
+                });
+            } catch (e) {
+                console.warn('sendEmail failed', e && e.status, e && e.responseText);
+                checkFlag = true;
+            }
             return checkFlag;
+        }
+
+        // Manual wallet top-up from a profile page (customer, driver, owner, store).
+        // The button is locked on the first click, balance and history entry are
+        // written in one transaction, and the page always reloads on success, even
+        // when the confirmation email cannot be sent. Prevents double top-ups.
+        async function adminWalletTopUp(btn, userId, transactionUser) {
+            if (btn.prop('disabled')) return;
+            var errorBox = $('#user_account_not_found_error');
+            $('#wallet_error').text('');
+            errorBox.css('color', '').text('');
+            if (!userId) {
+                errorBox.text('{{trans("lang.user_detail_not_found")}}');
+                return;
+            }
+            var amount = Math.round(parseFloat($('#amount').val()) * 100) / 100;
+            if (!(amount > 0)) {
+                $('#wallet_error').text('{{trans("lang.add_wallet_amount_error")}}');
+                return;
+            }
+            var note = $.trim($('#note').val() || '');
+            var btnText = btn.text();
+            btn.prop('disabled', true).text('Adding…');
+
+            var userRef = database.collection('users').doc(userId);
+            var txRef = database.collection('wallet').doc();
+            var data, newWalletAmount;
+            try {
+                await database.runTransaction(async function (t) {
+                    var snap = await t.get(userRef);
+                    if (!snap.exists) throw new Error('{{trans("lang.user_detail_not_found")}}');
+                    data = snap.data();
+                    var balance = parseFloat(data.wallet_amount) || 0;
+                    newWalletAmount = Math.round((balance + amount) * 100) / 100;
+                    t.update(userRef, {'wallet_amount': newWalletAmount});
+                    t.set(txRef, {
+                        'amount': amount,
+                        'date': firebase.firestore.FieldValue.serverTimestamp(),
+                        'isTopUp': true,
+                        'id': txRef.id,
+                        'order_id': '',
+                        'payment_method': 'Wallet',
+                        'payment_status': 'success',
+                        'user_id': userId,
+                        'note': note,
+                        'transactionUser': transactionUser,
+                    });
+                });
+            } catch (e) {
+                errorBox.css('color', '').text('Top-up failed, nothing was added: ' + (e && e.message ? e.message : e));
+                btn.prop('disabled', false).text(btnText);
+                return;
+            }
+
+            errorBox.css('color', 'green').text('Wallet topped up. New balance: ' + newWalletAmount + '. Refreshing…');
+            try {
+                var tpl = (typeof emailTemplatesData !== 'undefined') ? emailTemplatesData : null;
+                if (tpl && tpl.message && data.email) {
+                    var digits = (typeof decimal_degits !== 'undefined') ? decimal_degits : 0;
+                    var cur = (typeof currentCurrency !== 'undefined') ? currentCurrency : '';
+                    var right = (typeof currencyAtRight !== 'undefined') && currencyAtRight;
+                    var fmt = function (v) {
+                        var n = parseFloat(v).toFixed(digits);
+                        return right ? n + cur : cur + n;
+                    };
+                    var d = new Date();
+                    var dateText = ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear();
+                    var message = tpl.message
+                        .replace(/{username}/g, (data.firstName || '') + ' ' + (data.lastName || ''))
+                        .replace(/{date}/g, dateText)
+                        .replace(/{amount}/g, fmt(amount))
+                        .replace(/{paymentmethod}/g, 'Wallet')
+                        .replace(/{transactionid}/g, txRef.id)
+                        .replace(/{newwalletbalance}/g, fmt(newWalletAmount));
+                    await sendEmail("{{url('send-email')}}", tpl.subject, message, [data.email]);
+                }
+            } catch (e) {
+                console.warn('Top-up email not sent', e);
+            }
+            window.location.reload();
         }
 
         database.collection('settings').doc('DriverNearBy').get().then(async function (snapshots) {
