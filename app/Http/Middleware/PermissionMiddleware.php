@@ -30,6 +30,16 @@ class PermissionMiddleware
         $role_has_permissions = Permission::where('role_id', $user->role_id)->pluck('permission')->toArray();
 
         $role_has_permissions = array_unique($role_has_permissions);
+
+        // "a|b|c" accepts any one of several permission groups, for endpoints
+        // shared by pages that belong to different groups (e.g. all payout pages).
+        if ($routes == null && strpos($permission, '|') !== false) {
+            if (array_intersect(explode('|', $permission), $role_has_permissions)) {
+                return $next($request);
+            }
+            abort(403, 'unauthorized access');
+        }
+
         if (in_array($permission,$role_has_permissions)) {
             $permission_has_routes = Permission::where('role_id', $user->role_id)->where('permission',$permission)->pluck('routes')->toArray();
             if($routes==null){

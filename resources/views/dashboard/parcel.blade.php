@@ -1099,6 +1099,10 @@
                 } else if (val.status == 'Order Completed') {
                     html = html + '<td data-url="' + route + '" class="redirecttopage order_completed"><span>' + val.status + '</span></td>';
 
+                } else {
+                    // Any other status (e.g. "Driver Accepted") still needs its cell, or the
+                    // row has 3 cells under 4 headers and DataTables shows a column-count error.
+                    html = html + '<td data-url="' + route + '" class="redirecttopage driver_accepted"><span>' + val.status + '</span></td>';
                 }
                 html = html + '</a></tr>';
                 count++;

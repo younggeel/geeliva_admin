@@ -204,7 +204,8 @@
     var offest = 1;
     var pagesize = 10;
     var end = null;
-    var selectedSectionId = getCookie('section_id');
+    // ?all=1 (from the Riders menu) lists every rider's payouts, whatever section is selected.
+    var selectedSectionId = new URLSearchParams(window.location.search).get('all') ? '' : getCookie('section_id');
     var endarray = [];
     var intRegex = /^\d+$/;
     var floatRegex = /^((\d+(\.\d *)?)|((\d*\.)?\d+))$/;

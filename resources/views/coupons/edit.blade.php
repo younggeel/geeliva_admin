@@ -119,6 +119,23 @@
               </div>
             </div>
 
+            <div class="form-group row width-50">
+                <label class="col-3 control-label">Applies to</label>
+                <div class="col-7">
+                  <select id="coupon_applies_to" class="form-control">
+                    <option value="items">Items (food / products)</option>
+                    <option value="delivery">Delivery fee only</option>
+                  </select>
+                  <div class="form-text text-muted">A delivery coupon only reduces the delivery fee; the driver is still paid in full.</div>
+                </div>
+              </div>
+              <div class="form-group row width-100">
+                <div class="form-check">
+                  <input type="checkbox" class="coupon_one_time" id="coupon_one_time">
+                  <label class="col-3 control-label" for="coupon_one_time">One time use per customer</label>
+                </div>
+              </div>
+
           </fieldset>
         </div>
 
@@ -177,6 +194,9 @@
       ref.get().then(async function (snapshots) {
         var coupon = snapshots.docs[0].data();
 
+        // A coupon for every store in this service has no store.
+        $('#vendor_vendor_select').append($("<option></option>").attr("value", "__all__").attr("sectionId", section_id)
+          .prop('selected', !coupon.vendorID).text('All stores in this service'));
         await database.collection('vendors').where('section_id', '==', section_id).get().then(async function (snapshots) {
 
           snapshots.docs.forEach((listval) => {
@@ -219,6 +239,8 @@
         if (coupon.isPublic) {
           $(".coupon_public").prop("checked", true);
         }
+        $("#coupon_applies_to").val(coupon.appliesTo == 'delivery' ? 'delivery' : 'items');
+        $(".coupon_one_time").prop("checked", coupon.oneTimeUse === true);
 
         if (coupon.hasOwnProperty("expiresAt")) {
 
@@ -272,6 +294,14 @@
         if (sectionId == undefined) {
           sectionId = '';
         }
+        var appliesTo = $("#coupon_applies_to").val() || 'items';
+        var oneTimeUse = $(".coupon_one_time").is(":checked");
+        // Validate what was picked: "All stores" (__all__) is a valid choice and is
+        // only turned into "no store" when saving.
+        var selectedStore = vendorID;
+        if (vendorID == '__all__') {
+          vendorID = '';
+        }
 
         var codeAlreadyExist = false;
 
@@ -294,7 +324,7 @@
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.select_coupon_discountType_error')}}</p>");
                   window.scrollTo(0, 0);
-              } else if (vendorID == '') {
+              } else if (!selectedStore) {
                   $(".error_top").show();
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.select_store_error')}}</p>");
@@ -309,7 +339,7 @@
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.enter_coupon_code_already_exist_error')}}</p>");
                   window.scrollTo(0, 0);
-              } else if (discountType == "Percentage" && (discount >= 100 || discount < 0)) {
+              } else if (discountType == "Percentage" && (discount < 0 || discount > 100 || (discount == 100 && appliesTo != 'delivery'))) {
                   $(".error_top").show();
                   $(".error_top").html("");
                   $(".error_top").append("<p>{{trans('lang.enter_coupon_percentage_discount_error')}}</p>");
@@ -317,7 +347,7 @@
               } else {
                   jQuery("#data-table_processing").show();
                   storeImageData().then(IMG => {
-                      database.collection('coupons').doc(id).update({ 'code': code, 'description': description, 'discount': discount, 'expiresAt': expiresAt, 'isEnabled': isEnabled, 'id': id, 'discountType': discountType, 'image': IMG, 'vendorID': vendorID, 'section_id': sectionId, 'isPublic': isPublic }).then(function (result) {
+                      database.collection('coupons').doc(id).update({ 'code': code, 'description': description, 'discount': discount, 'expiresAt': expiresAt, 'isEnabled': isEnabled, 'id': id, 'discountType': discountType, 'image': IMG, 'vendorID': vendorID, 'section_id': sectionId, 'isPublic': isPublic, 'appliesTo': appliesTo, 'oneTimeUse': oneTimeUse }).then(function (result) {
 
                           <?php if (isset($_GET['eid']) && $_GET['eid'] != '') { ?>
 

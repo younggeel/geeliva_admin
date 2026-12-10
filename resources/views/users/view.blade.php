@@ -22,6 +22,7 @@
                         <div class="d-flex top-title-right align-self-center">
                             <div class="card-header-right"> 
                                     <a href="javascript:void(0)" data-toggle="modal" data-target="#addWalletModal"class="btn-primary btn rounded-full add-wallate"><i class="mdi mdi-plus mr-2"></i>{{trans('lang.add_wallet_amount')}}</a>
+                                    <a href="javascript:void(0)" data-toggle="modal" data-target="#deductWalletModal" class="btn-danger btn rounded-full ml-2"><i class="mdi mdi-minus mr-2"></i>Deduct from wallet</a>
                             </div>
                         </div>
                     </div>
@@ -167,6 +168,34 @@
                     <button type="button" class="btn btn-primary" data-dismiss="modal"
                             aria-label="Close">{{trans('close')}}</a>
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deductWalletModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered location_modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Deduct from wallet</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="control-label">{{trans('lang.amount')}}</label>
+                    <input type="number" min="1" class="form-control" id="deduct_amount">
+                </div>
+                <div class="form-group">
+                    <label class="control-label">{{trans('lang.note')}} (the customer sees this)</label>
+                    <input type="text" class="form-control" id="deduct_note">
+                </div>
+                <div id="deduct_error" style="color:red"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="deduct-wallet-btn">Deduct</button>
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" aria-label="Close">{{trans('close')}}</button>
                 </div>
             </div>
         </div>
@@ -319,6 +348,50 @@
 
         $("#add-wallet-btn").click(function () {
             adminWalletTopUp($(this), id, 'user');
+        });
+
+        // Takes money out of the wallet and records it in the wallet history
+        // (isTopUp false shows as a debit in the app). Never below zero.
+        $("#deduct-wallet-btn").click(async function () {
+            var amount = parseFloat($('#deduct_amount').val());
+            var note = $.trim($('#deduct_note').val());
+            $('#deduct_error').text('');
+            if (!(amount > 0)) {
+                $('#deduct_error').text('Enter an amount above 0.');
+                return;
+            }
+            if (note == '') {
+                $('#deduct_error').text('Enter a note: the customer sees it in their wallet history.');
+                return;
+            }
+            var btn = $(this).prop('disabled', true);
+            var userRef = database.collection('users').doc(id);
+            var txRef = database.collection('wallet').doc();
+            try {
+                await database.runTransaction(async function (t) {
+                    var snap = await t.get(userRef);
+                    if (!snap.exists) throw new Error('{{trans("lang.user_detail_not_found")}}');
+                    var balance = parseFloat(snap.data().wallet_amount) || 0;
+                    if (amount > balance) throw new Error('The wallet only has ' + balance + '. Nothing was deducted.');
+                    t.update(userRef, {'wallet_amount': Math.round((balance - amount) * 100) / 100});
+                    t.set(txRef, {
+                        'amount': amount,
+                        'date': firebase.firestore.FieldValue.serverTimestamp(),
+                        'isTopUp': false,
+                        'id': txRef.id,
+                        'order_id': '',
+                        'payment_method': 'Wallet',
+                        'payment_status': 'success',
+                        'user_id': id,
+                        'note': note,
+                        'transactionUser': 'user',
+                    });
+                });
+                window.location.reload();
+            } catch (e) {
+                $('#deduct_error').text(e.message);
+                btn.prop('disabled', false);
+            }
         });
 
         database.collection('vendor_orders').where('authorID', '==', id).where('section_id', '==', section_id).get().then(async function (orderSnapshots) {

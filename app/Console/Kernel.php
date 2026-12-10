@@ -20,6 +20,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:send-scheduled-order-notification')->everyMinute();
         $schedule->command('app:auto-cancel-order')->everyMinute();
         $schedule->command('app:notify-new-order')->everyMinute();
+        // Store WhatsApp through the MacroDroid phone now runs on Firebase (storeWhatsappPush in
+        // geeliva_cloudf). Running this job as well could send the same order twice.
+        // $schedule->command('app:whatsapp-order-push')->everyMinute()->withoutOverlapping(10)->runInBackground();
         $schedule->command('app:notify-new-parcel')->everyMinute();
         $schedule->command('app:parcel-order-auto-cancel')->everyFiveMinutes();
         $schedule->command('app:rental-order-auto-cancel')->everyFiveMinutes();
