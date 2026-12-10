@@ -200,7 +200,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control razorpay_key">
+                                <input autocomplete="new-password" type="password" class="form-control razorpay_key">
 
                                 <div class="form-text text-muted">
 
@@ -220,7 +220,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class=" form-control razorpay_secret">
+                                <input autocomplete="new-password" type="password" class=" form-control razorpay_secret">
 
                                 <div class="form-text text-muted">
 

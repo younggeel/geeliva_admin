@@ -204,7 +204,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control secretKey">
+                                <input autocomplete="new-password" type="password" class="form-control secretKey">
 
                                 <div class="form-text text-muted">
 
@@ -224,7 +224,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class=" form-control publicKey">
+                                <input autocomplete="new-password" type="password" class=" form-control publicKey">
 
                                 <div class="form-text text-muted">
 

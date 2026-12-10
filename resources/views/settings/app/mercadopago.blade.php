@@ -206,7 +206,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control mercadopago_key">
+                                <input autocomplete="new-password" type="password" class="form-control mercadopago_key">
 
                                 <div class="form-text text-muted">
 
@@ -228,7 +228,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class=" col-7 form-control mercadopago_accesstoken">
+                                <input autocomplete="new-password" type="password" class=" col-7 form-control mercadopago_accesstoken">
 
                                 <div class="form-text text-muted">
 

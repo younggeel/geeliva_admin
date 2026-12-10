@@ -202,7 +202,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control merchant_key">
+                                <input autocomplete="new-password" type="password" class="form-control merchant_key">
 
                                 <div class="form-text text-muted">
 
@@ -222,7 +222,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class=" form-control merchant_id">
+                                <input autocomplete="new-password" type="password" class=" form-control merchant_id">
 
                                 <div class="form-text text-muted">
 

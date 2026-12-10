@@ -2313,5 +2313,6 @@ return [
     'already_five_categories_are_active_for_show_in_homepage' => 'يوجد بالفعل 5 فئات مفعّلة للعرض في الصفحة الرئيسية.',
     'unknown_user' => 'مستخدم غير معروف',
 
+    'search_here' => 'ابحث هنا...',
 ];
 ?>

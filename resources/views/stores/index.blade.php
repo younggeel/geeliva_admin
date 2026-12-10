@@ -220,7 +220,7 @@
                                 placeholder="Email" value="" id="user_email" type="text"
                                 class="form-control"></div>
                         <div class="col-md-12 form-group"><label
-                                class="form-label">{{trans('lang.password')}}</label><input
+                                class="form-label">{{trans('lang.password')}}</label><input autocomplete="new-password"
                                 placeholder="Password" id="user_password" type="password"
                                 class="form-control">
                         </div>
@@ -743,7 +743,7 @@
                         }
                     });
                     jQuery.ajax({
-                        url: 'https://us-central1-' + projectId + '.cloudfunctions.net/deleteUser',
+                        url: 'https://us-central1-' + projectId + '.cloudfunctions.net/adminDeleteUser',
                         method: 'POST',
                         contentType: "application/json; charset=utf-8",
                         data: JSON.stringify(dataObject),

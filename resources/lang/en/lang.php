@@ -521,8 +521,8 @@ return [
     'user_password_error' => "Please enter user's password",
     'vendor_name_error' => "Please enter store name",
     'vendor_phone_error' => "Please enter store phone number",
-    'vendor_lattitude_error' => "Please enter store lattitude",
-    'vendor_longitude_error' => "Please enter store longitude",
+    'vendor_lattitude_error' => "Please set the store pickup location: use your current location or click on the map",
+    'vendor_longitude_error' => "Please set the store pickup location: use your current location or click on the map",
     'driver_lattitude_error' => "Please enter driver lattitude",
     'driver_longitude_error' => "Please enter driver longitude",
     'general_details' => "General Details",
@@ -2316,5 +2316,6 @@ return [
     'select_product' => 'Select Product',
     'already_five_categories_are_active_for_show_in_homepage' => 'Already 5 categories are active for show in homepage..',
     'unknown_user' => 'Unknown User',
+    'search_here' => 'Search here...',
 ];
 ?>

@@ -17,7 +17,12 @@ class LanguageManager
     public function handle($request, Closure $next)
     {
         if (session()->has('locale')) {
-            App::setLocale(session()->get('locale'));
+            $locale = session()->get('locale');
+            if (\App\Http\Controllers\LangController::isValidLocale($locale)) {
+                App::setLocale($locale);
+            } else {
+                session()->forget('locale');
+            }
         }
           
         return $next($request);

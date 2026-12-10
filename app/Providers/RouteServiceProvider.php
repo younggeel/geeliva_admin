@@ -37,6 +37,15 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
 
+        // Route parameters are document ids, and many pages write them straight
+        // into their inline scripts with a raw PHP echo. Refuse any value
+        // that could break out of a string or tag, so a crafted link cannot run
+        // script in an admin's session (reflected XSS). Such URLs now 404.
+        $safeParam = '[^/"\x27<>`\x5c{}$\r\n\t]+';
+        foreach (['id', 'type', 'oid', 'sosId', 'driverId', 'ownerId'] as $param) {
+            Route::pattern($param, $safeParam);
+        }
+
         $this->routes(function () {
             Route::prefix('api')
                 ->middleware('api')

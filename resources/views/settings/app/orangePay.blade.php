@@ -242,7 +242,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control orangePay_clientId">
+                                <input autocomplete="new-password" type="password" class="form-control orangePay_clientId">
 
                                 <div class="form-text text-muted">
 
@@ -262,7 +262,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class=" form-control orangePay_secret">
+                                <input autocomplete="new-password" type="password" class=" form-control orangePay_secret">
 
                                 <div class="form-text text-muted">
 

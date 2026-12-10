@@ -206,7 +206,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control midTrans_server_key">
+                                <input autocomplete="new-password" type="password" class="form-control midTrans_server_key">
 
                                 <div class="form-text text-muted">
 

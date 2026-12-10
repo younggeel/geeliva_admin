@@ -57,7 +57,7 @@ foreach ($countries as $keycountry => $valuecountry) {
                             <div class="form-group row width-50">
                                 <label class="col-3 control-label">{{trans('lang.password')}}</label>
                                 <div class="col-7">
-                                    <input type="password" class="form-control user_password">
+                                    <input autocomplete="new-password" type="password" class="form-control user_password">
                                     <div class="form-text text-muted">{{trans('lang.user_password_help')}}</div>
                                 </div>
                             </div>

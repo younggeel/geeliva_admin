@@ -197,7 +197,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class=" form-control paypal_app_id">
+                                <input autocomplete="new-password" type="password" class=" form-control paypal_app_id">
 
                                 <div class="form-text text-muted">
 
@@ -215,7 +215,7 @@
 
                             <div class="col-7">
 
-                                <input type="password" class="form-control paypal_secret">
+                                <input autocomplete="new-password" type="password" class="form-control paypal_secret">
 
                                 <div class="form-text text-muted">
 

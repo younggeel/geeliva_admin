@@ -46,7 +46,7 @@
                                 <div class="form-group row width-50">
                                     <label class="col-5 control-label">{{trans('lang.password')}}</label>
                                     <div class="col-7">
-                                        <input type="password" class=" col-6 form-control" name="password">
+                                        <input autocomplete="new-password" type="password" class=" col-6 form-control" name="password">
                                         <div class="form-text text-muted">
                                             {{ trans("lang.user_password_help") }}
                                         </div>
@@ -55,7 +55,7 @@
                                 <div class="form-group row width-50">
                                     <label class="col-5 control-label">{{trans('lang.confirm_password')}}</label>
                                     <div class="col-7">
-                                        <input type="password" class=" col-6 form-control" name="confirm_password">
+                                        <input autocomplete="new-password" type="password" class=" col-6 form-control" name="confirm_password">
                                         <div class="form-text text-muted">
                                             {{ trans("lang.confirm_password_help") }}
                                         </div>

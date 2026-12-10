@@ -672,7 +672,7 @@
         search = jQuery(this).val();
     });
     var orderStatus = '<?php if (isset($_GET['status'])) {
-        echo $_GET['status'];
+        echo preg_replace('/[^A-Za-z0-9 _-]/', '', (string) $_GET['status']);
     } else {
         echo '';
     } ?>';

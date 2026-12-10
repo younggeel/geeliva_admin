@@ -2,42 +2,87 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" <?php if (str_replace('_', '-', app()->getLocale()) == 'ar' || @$_COOKIE['is_rtl'] == 'true') { ?> dir="rtl" <?php } ?>>
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Laravel') }}</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('images/logo-light-icon.png') }}">
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+    @php
+        // Local assets carry their modification time, so browsers can cache them
+        // for long and still pick up a new version right after a deploy.
+        $v = function ($path) { return asset($path) . '?v=' . @filemtime(public_path($path)); };
+        // Heavy libraries are only sent to pages whose own markup/scripts use them
+        // (the page's sections are already rendered when the layout runs).
+        $pageSource = $__env->yieldContent('content') . $__env->yieldContent('scripts');
+        $uses = function ($pattern) use ($pageSource) { return (bool) preg_match($pattern, $pageSource); };
+        $needs = [
+            'maps' => $uses('/google\.maps|InitializeGodsEyeMap|\bmapType\b|\bL\.[A-Za-z]|default_latitude/'),
+            'editor' => $uses('/summernote/'),
+            'dates' => $uses('/daterangepicker|daterange/'),
+            'export' => $uses('/exportData\s*\(|jsPDF|jspdf|XLSX|autoTable|Html5|\bbuttons\s*:/'),
+            'timepicker' => $uses('/timepicker/'),
+            'tags' => $uses('/tagsinput/'),
+            'chosen' => $uses('/chosen/'),
+            'geofire' => $uses('/GeoFire\b|geofire\./'),
+            'resize' => $uses('/resizeImg/'),
+        ];
+        $isRtl = str_replace('_', '-', app()->getLocale()) == 'ar' || @$_COOKIE['is_rtl'] == 'true';
+    @endphp
+    <!-- Connections the page needs first -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://cdn.datatables.net">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="https://ajax.googleapis.com">
+    <!-- Fonts: one request, text visible while they load -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <!-- Styles -->
-    <link href="{{ asset('assets/plugins/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-
-    <?php if (str_replace('_', '-', app()->getLocale()) == 'ar' || @$_COOKIE['is_rtl'] == 'true') { ?>
-        <link href="{{asset('assets/plugins/bootstrap/css/bootstrap-rtl.min.css')}}" rel="stylesheet">
-    <?php } ?>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-timepicker/0.5.2/css/bootstrap-timepicker.min.css">
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
-    
-    <?php if (str_replace('_', '-', app()->getLocale()) == 'ar' || @$_COOKIE['is_rtl'] == 'true') { ?>
-        <link href="{{asset('css/style_rtl.css')}}" rel="stylesheet">
-    <?php } ?>
-    
-    <link href="{{ asset('css/icons/font-awesome/css/font-awesome.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/plugins/toast-master/css/jquery.toast.css')}}" rel="stylesheet">
-    <link href="{{ asset('css/colors/blue.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/chosen.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/bootstrap-tagsinput.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/plugins/summernote/summernote-bs4.css') }}" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link href="{{ $v('assets/plugins/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    @if ($isRtl)
+        <link href="{{ $v('assets/plugins/bootstrap/css/bootstrap-rtl.min.css') }}" rel="stylesheet">
+    @endif
+    <link href="{{ $v('css/style.css') }}" rel="stylesheet">
+    @if ($isRtl)
+        <link href="{{ $v('css/style_rtl.css') }}" rel="stylesheet">
+    @endif
+    <!-- Icon fonts (were chained @imports inside style.css) -->
+    <link href="{{ $v('css/icons/font-awesome/css/font-awesome.css') }}" rel="stylesheet">
+    <link href="{{ $v('scss/icons/material-design-iconic-font/css/materialdesignicons.min.css') }}" rel="stylesheet">
+    <link href="{{ $v('scss/icons/remixicon-fonts/css/remixicon.css') }}" rel="stylesheet">
+    <link href="{{ $v('scss/icons/themify-icons/themify-icons.css') }}" rel="stylesheet">
+    <link href="{{ $v('scss/icons/flag-icon-css/flag-icon.min.css') }}" rel="stylesheet">
+    <link href="{{ $v('assets/plugins/toast-master/css/jquery.toast.css') }}" rel="stylesheet">
+    <link href="{{ $v('css/colors/blue.css') }}" rel="stylesheet">
+    @if ($needs['timepicker'])
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-timepicker/0.5.2/css/bootstrap-timepicker.min.css">
+    @endif
+    @if ($needs['chosen'])
+        <link href="{{ $v('css/chosen.css') }}" rel="stylesheet">
+    @endif
+    @if ($needs['tags'])
+        <link href="{{ $v('css/bootstrap-tagsinput.css') }}" rel="stylesheet">
+    @endif
+    @if ($needs['editor'])
+        <link href="{{ $v('assets/plugins/summernote/summernote-bs4.css') }}" rel="stylesheet">
+    @endif
+    @if ($needs['dates'])
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker@4.0.2/daterangepicker.css">
+    @endif
     <!-- Datatable css -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css">
+    @if ($needs['export'])
+        <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css">
+    @endif
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.4.1/css/responsive.dataTables.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/plugins/select2/dist/css/select2.min.css')}}">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw/dist/leaflet.draw.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ $v('assets/plugins/select2/dist/css/select2.min.css') }}">
+    @if ($needs['maps'])
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+    @endif
 
     <script>
         function setCookie(cname, cvalue, exdays) {
@@ -75,7 +120,8 @@
         }
     </style>
 
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ $v('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ $v('css/admin-mobile.css') }}">
     <style>
         #admin-fcm-snackbar {
             position: fixed;
@@ -216,55 +262,74 @@
             @yield('content')
         </main>
     </div>
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-draw/dist/leaflet.draw.js"></script>
+    {{-- Library versions are pinned: an unpinned CDN link runs whatever is published next, with full admin access. --}}
+    @if ($needs['maps'])
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-editable/0.7.3/leaflet.editable.min.js"></script>
     <script src="https://unpkg.com/leaflet-draw@0.4.14/dist/leaflet.draw-src.js"></script>
-    <script src="https://unpkg.com/leaflet-geojson-layer/src/leaflet.geojson.js"></script>
-    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    @endif
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="{{ asset('assets/plugins/bootstrap/js/popper.min.js') }}"></script>
-    <script src="{{ asset('assets/plugins/bootstrap/js/bootstrap.min.js') }}"></script>
+    <script src="{{ $v('assets/plugins/bootstrap/js/popper.min.js') }}"></script>
+    <script src="{{ $v('assets/plugins/bootstrap/js/bootstrap.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/jquery.slimscroll.js') }}"></script>
-    <script src="{{ asset('js/waves.js') }}"></script>
-    <script src="{{ asset('js/sidebarmenu.js') }}"></script>
-    <script src="{{ asset('assets/plugins/sticky-kit-master/dist/sticky-kit.min.js') }}"></script>
-    <script src="{{ asset('assets/plugins/sparkline/jquery.sparkline.min.js')}}"></script>
-    <script src="{{ asset('js/custom.min.js') }}"></script>
-    <script src="{{ asset('assets/plugins/summernote/summernote-bs4.js')}}"></script>
+    <script src="{{ $v('js/jquery.slimscroll.js') }}"></script>
+    <script src="{{ $v('js/waves.js') }}"></script>
+    <script src="{{ $v('js/sidebarmenu.js') }}"></script>
+    <script src="{{ $v('assets/plugins/sticky-kit-master/dist/sticky-kit.min.js') }}"></script>
+    <script src="{{ $v('assets/plugins/sparkline/jquery.sparkline.min.js') }}"></script>
+    <script src="{{ $v('js/custom.min.js') }}"></script>
+    @if ($needs['editor'])
+    <script src="{{ $v('assets/plugins/summernote/summernote-bs4.js') }}"></script>
+    @endif
     <script src="https://www.gstatic.com/firebasejs/8.0.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.0.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.0.0/firebase-storage.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.0.0/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.0.0/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.0.0/firebase-messaging.js"></script>
     <script src="https://unpkg.com/geofirestore@5.2.0/dist/geofirestore.js"></script>
+    @if ($needs['geofire'])
     <script src="https://cdn.firebase.com/libs/geofire/5.0.1/geofire.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="{{ asset('js/chosen.jquery.js') }}"></script>
-    <script src="{{ asset('js/jquery.resizeImg.js') }}"></script>
-    <script src="{{ asset('js/bootstrap-tagsinput.js') }}"></script>
-    <script src="{{ asset('js/crypto-js.js') }}"></script>
-    <script src="{{ asset('js/jquery.cookie.js') }}"></script>
-    <script src="{{ asset('js/jquery.validate.js') }}"></script>
-    <script src="{{ asset('assets/plugins/select2/dist/js/select2.min.js') }}"></script>
-    <script src="{{ asset('js/jquery.masking.js') }}"></script>
+    @endif
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.all.min.js"></script>
+    @if ($needs['chosen'])
+    <script src="{{ $v('js/chosen.jquery.js') }}"></script>
+    @endif
+    @if ($needs['resize'])
+    <script src="{{ $v('js/jquery.resizeImg.js') }}"></script>
+    @endif
+    @if ($needs['tags'])
+    <script src="{{ $v('js/bootstrap-tagsinput.js') }}"></script>
+    @endif
+    <script src="{{ $v('js/crypto-js.js') }}"></script>
+    <script src="{{ $v('js/jquery.cookie.js') }}"></script>
+    <script src="{{ $v('js/jquery.validate.js') }}"></script>
+    <script src="{{ $v('js/admin-safety.js') }}"></script>
+    <script src="{{ $v('assets/plugins/select2/dist/js/select2.min.js') }}"></script>
+    <script src="{{ $v('js/jquery.masking.js') }}"></script>
     <!-- Datatable script -->
-    <script type="text/javascript" src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/responsive/2.4.1/js/dataTables.responsive.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-timepicker/0.5.2/js/bootstrap-timepicker.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.4.1/js/dataTables.responsive.min.js"></script>
+    @if ($needs['timepicker'])
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-timepicker/0.5.2/js/bootstrap-timepicker.min.js"></script>
+    @endif
+    @if ($needs['export'])
+    <script charset="utf8" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script charset="utf8" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script charset="utf8" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
+    <script charset="utf8" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script charset="utf8" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+    @endif
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.18.1/min/moment.min.js"></script>
+    @if ($needs['dates'])
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker@4.0.2/daterangepicker.min.js"></script>
+    @endif
+    <script src="{{ $v('js/admin-mobile.js') }}"></script>
     <script type="text/javascript">
         jQuery(window).scroll(function () {
             var scroll = jQuery(window).scrollTop();
@@ -301,6 +366,19 @@
 
         var languages_list_main = [];
         var database = firebase.firestore();
+
+        // The adminDeleteUser Cloud Function (removes a deleted user's sign-in)
+        // only accepts calls carrying the admin's Firebase token.
+        var adminIdToken = null;
+        firebase.auth().onIdTokenChanged(function (user) {
+            adminIdToken = null;
+            if (user) user.getIdToken().then(function (token) { adminIdToken = token; });
+        });
+        jQuery.ajaxPrefilter(function (options, originalOptions, xhr) {
+            if (adminIdToken && options.url && options.url.indexOf('.cloudfunctions.net/adminDeleteUser') !== -1) {
+                xhr.setRequestHeader('Authorization', 'Bearer ' + adminIdToken);
+            }
+        });
         var geoFirestore = new GeoFirestore(database);
         var createdAtman = firebase.firestore.Timestamp.fromDate(new Date());
         var createdAt = { _nanoseconds: createdAtman.nanoseconds, _seconds: createdAtman.seconds };
@@ -331,20 +409,37 @@
             });
         });
         
-        var ref = database.collection('settings').doc("globalSettings");
-        ref.get().then(async function (snapshots) {
-            var globalSettings = snapshots.data();
-            $("#app_name").html(globalSettings.applicationName);
-            $("#logo_web").attr('src', globalSettings.appLogo);
-            document.documentElement.style.setProperty('--admin-panel-color', globalSettings.admin_panel_color);
+        // Header settings rarely change: keep them for 5 minutes in this tab instead
+        // of reading them from Firestore on every page. Resolves to the doc's data.
+        function cachedSetting(docId) {
+            var key = 'admin_setting_' + docId;
+            try {
+                var hit = JSON.parse(sessionStorage.getItem(key) || 'null');
+                if (hit && Date.now() - hit.at < 5 * 60 * 1000) return Promise.resolve(hit.data);
+            } catch (e) {}
+            return database.collection('settings').doc(docId).get().then(function (snap) {
+                var data = snap.exists ? snap.data() : undefined;
+                try { sessionStorage.setItem(key, JSON.stringify({at: Date.now(), data: data})); } catch (e) {}
+                return data;
+            });
+        }
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+            });
+        }
+
+        cachedSetting('globalSettings').then(function (globalSettings) {
+            if (!globalSettings) return;
+            $("#app_name").text(globalSettings.applicationName || '');
+            if (globalSettings.appLogo) $("#logo_web").attr('src', globalSettings.appLogo);
+            if (globalSettings.admin_panel_color) document.documentElement.style.setProperty('--admin-panel-color', globalSettings.admin_panel_color);
         });
-        
+
         var placeholderImage = '';
-        var placeholder = database.collection('settings').doc('placeHolderImage');
-        placeholder.get().then(async function (snapshotsimage) {
-            var placeholderImageData = snapshotsimage.data();
-            placeholderImage = placeholderImageData.image;
-        })
+        cachedSetting('placeHolderImage').then(function (placeholderImageData) {
+            placeholderImage = placeholderImageData && placeholderImageData.image ? placeholderImageData.image : '';
+        });
         
         $(document).ready(async function () {
             getServiceSections();
@@ -362,10 +457,8 @@
         });
         
         var langcount = 0;
-        var languages_list = database.collection('settings').doc('languages');
-        languages_list.get().then(async function (snapshotslang) {
-            snapshotslang = snapshotslang.data();
-            if (snapshotslang != undefined) {
+        cachedSetting('languages').then(function (snapshotslang) {
+            if (snapshotslang != undefined && Array.isArray(snapshotslang.list)) {
                 snapshotslang = snapshotslang.list;
                 languages_list_main = snapshotslang;
                 snapshotslang.forEach((data) => {
@@ -377,9 +470,9 @@
                 if (langcount > 1) {
                     $("#language_dropdown_box").css('visibility', 'visible');
                 }
-                <?php if (session()->get('locale')) { ?>
-                    $("#language_dropdown").val("<?php    echo session()->get('locale'); ?>");
-                <?php } ?>
+                @if (session()->get('locale'))
+                    $("#language_dropdown").val(@json(session()->get('locale')));
+                @endif
             }
         });
 
@@ -398,17 +491,13 @@
             });
         });
 
-        var version = database.collection('settings').doc("Version");
-        version.get().then(async function (snapshots) {
-            var version_data = snapshots.data();
-            if (version_data == undefined) {
-                database.collection('settings').doc('Version').set({});
-            }
-            try {
-                $('.web_version').html("V:" + version_data.web_version);
-            } catch (error) {
-            }
-        });
+        if (document.querySelector('.web_version')) {
+            cachedSetting('Version').then(function (version_data) {
+                if (version_data && version_data.web_version) {
+                    $('.web_version').text("V:" + version_data.web_version);
+                }
+            });
+        }
         
         // Resolves true whether or not the mail went out: callers must never
         // stall on a mail server failure (await $.ajax rejects on HTTP errors).
@@ -520,36 +609,47 @@
             window.location.reload();
         }
 
+        @if ($needs['maps'])
         database.collection('settings').doc('DriverNearBy').get().then(async function (snapshots) {
             var data = snapshots.data();
             if (data && data.selectedMapType && data.selectedMapType == "osm") {
                 mapType = "OFFLINE"
             }
         });
-        
+        @endif
+
+        // Active sections for the header switcher, kept 5 minutes in this tab.
         async function getServiceSections() {
-            let ref = database.collection('sections').where('isActive', '==', true).orderBy('name', 'asc');;
-            const sectionsSnapshot = await ref.get();
+            var key = 'admin_sections';
+            var list = null;
+            try {
+                var hit = JSON.parse(sessionStorage.getItem(key) || 'null');
+                if (hit && Date.now() - hit.at < 5 * 60 * 1000) list = hit.list;
+            } catch (e) {}
+            if (!list) {
+                const sectionsSnapshot = await database.collection('sections').where('isActive', '==', true).orderBy('name', 'asc').get();
+                list = sectionsSnapshot.docs.map(doc => ({id: doc.id, data: doc.data()}));
+                try { sessionStorage.setItem(key, JSON.stringify({at: Date.now(), list: list})); } catch (e) {}
+            }
             // Cab and rental services are switched off for now.
             const disabledServices = ['cab-service', 'rental-service'];
-            const visibleSections = { docs: sectionsSnapshot.docs.filter(doc => disabledServices.indexOf(doc.data().serviceTypeFlag) === -1) };
-            visibleSections.forEach = fn => visibleSections.docs.forEach(fn);
+            const visible = list.filter(s => disabledServices.indexOf(s.data.serviceTypeFlag) === -1);
             const sectionsContainer = document.getElementById('sections_header');
-            sectionsContainer.innerHTML = await buildServiceSectionsHTML(visibleSections);
+            if (sectionsContainer) sectionsContainer.innerHTML = await buildServiceSectionsHTML(visible);
         }
-        
-        async function buildServiceSectionsHTML(snapshot) {
+
+        async function buildServiceSectionsHTML(sections) {
             let html = '';
             var addSectionRoute = "{{ route('section.create') }}";
             var idSecActive = getCookie('section_id') || '';
             var typeSecActive = getCookie('service_type') || '';
-            snapshot.docs.forEach(doc => {
-                var data = doc.data();
+            sections.forEach(section => {
+                var data = section.data;
                 var sectionName = data.name || 'Unnamed Section';
                 var sectionDescription = data.description || '';
                 var sectionImage = data.sectionImage || placeholderImage;
-                var sectionId = doc.id;
-                var sectionRoute = `{{ route('dashboard') }}/${sectionId}/${data.serviceTypeFlag}`;
+                var sectionId = section.id;
+                var sectionRoute = `{{ route('dashboard') }}/${encodeURIComponent(sectionId)}/${encodeURIComponent(data.serviceTypeFlag || '')}`;
                 var isSelected = (sectionId === idSecActive && (data.serviceTypeFlag || '') === typeSecActive);
                 var selectedClass = isSelected ? 'selected-section' : '';
                 if (isSelected) {
@@ -558,10 +658,10 @@
                 }
                 html += `
                 <div class="col-md-4">
-                    <div class="service-list-box ${selectedClass}" data-section-url="${sectionRoute}" data-section-id="${data.id}" data-section-type="${data.serviceTypeFlag}">
-                        <img src="${sectionImage}" onerror="this.onerror=null;this.src='${placeholderImage}'">
-                        <h3>${sectionName}</h3>
-                        <p>${sectionDescription}</p>
+                    <div class="service-list-box ${selectedClass}" data-section-url="${escapeHtml(sectionRoute)}" data-section-id="${escapeHtml(data.id)}" data-section-type="${escapeHtml(data.serviceTypeFlag)}">
+                        <img src="${escapeHtml(sectionImage)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=placeholderImage">
+                        <h3>${escapeHtml(sectionName)}</h3>
+                        <p>${escapeHtml(sectionDescription)}</p>
                     </div>
                 </div>
                 `;
@@ -618,27 +718,34 @@
             setCookie('default_longitude', '72.571365', 365);
         };
 
+        // Google Maps (paid per load) and the location prompt only on map pages.
+        @if ($needs['maps'])
         loadGoogleMapsScript();
-        
-        database.collection('settings').doc("notification_setting").get().then(async function (snapshots) {
-            var data = snapshots.data();
-            serviceJson = data.serviceJson;
-            if (serviceJson != '' && serviceJson != null) {
-                $.ajax({
-                    type: 'POST',
-                    data: {
-                        serviceJson: btoa(serviceJson),
-                    },
-                    url: "{{ route('store-firebase-service') }}",
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function (data) {
-                        checkFlag = true;
-                    }
-                });
-            }
-        });
+        @endif
+
+        // The server keeps its own copy of the Firebase service file; it only
+        // needs the link once, so this runs once per browser session, not per page.
+        if (!sessionStorage.getItem('admin_service_file_synced')) {
+            database.collection('settings').doc("notification_setting").get().then(function (snapshots) {
+                var data = snapshots.data() || {};
+                var serviceJson = data.serviceJson;
+                if (serviceJson != '' && serviceJson != null) {
+                    $.ajax({
+                        type: 'POST',
+                        data: {
+                            serviceJson: btoa(serviceJson),
+                        },
+                        url: "{{ route('store-firebase-service') }}",
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        complete: function () {
+                            try { sessionStorage.setItem('admin_service_file_synced', '1'); } catch (e) {}
+                        }
+                    });
+                }
+            });
+        }
 
         //On delete item delete image also from bucket general code
         const deleteDocumentWithImage = async (collection, id, singleImageField, arrayImageField, profileImageField, carProofPictureURL, driverProofPictureURL) => {
@@ -777,7 +884,8 @@
                             return typeof value === 'number' ? value : 0;
                         case 'string':
                         default:
-                            return value || '-';
+                            // Firestore text arrives HTML-escaped (admin-safety.js); files get the real characters.
+                            return typeof value === 'string' && window.adminSafety ? (adminSafety.decodeText(value) || '-') : (value || '-');
                     }
                 });
             };
@@ -894,6 +1002,7 @@
         };
     </script>
     <script src="{{ asset('js/admin-fcm.js') }}?v={{ @filemtime(public_path('js/admin-fcm.js')) }}"></script>
+    @include('partials.new_vendor_bell')
     @endauth
 
     @yield('scripts')
