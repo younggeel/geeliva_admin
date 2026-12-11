@@ -131,6 +131,7 @@
     var REASONS = {
         store_rejected: 'Store rejected the order',
         store_cancelled: 'Store cancelled the order',
+        items_unavailable: 'Store ran out of some dishes',
         gift_declined: 'Gift declined by the recipient',
         parcel_cancelled: 'Customer cancelled the parcel',
         parcel_expired: 'No driver within 5 hours',
