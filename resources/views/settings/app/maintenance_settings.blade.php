@@ -42,6 +42,22 @@
                             for="isMaintenanceModeForWorker">{{ trans('lang.enable_maintenance_mode_for_worker')}}</label>
                     </div>
               </fieldset>
+              {{-- Shown when customer maintenance is being turned off. --}}
+              <fieldset id="mm_back" style="display:none;">
+                <legend>Tell customers the app is back</legend>
+                <div class="form-check width-100">
+                    <input type="checkbox" class="form-check-inline" id="mm_notify" checked>
+                    <label class="col-8 control-label" for="mm_notify">Send this notification to all customers when I save</label>
+                </div>
+                <div class="form-group width-100">
+                    <label for="mm_title">Title</label>
+                    <input type="text" class="form-control" id="mm_title" maxlength="60" value="Geeliva is back">
+                </div>
+                <div class="form-group width-100">
+                    <label for="mm_body">Message</label>
+                    <input type="text" class="form-control" id="mm_body" maxlength="180" value="The app is working again. Thank you for your patience!">
+                </div>
+              </fieldset>
             </div>
           </div>
           <div class="form-group col-12 text-center">
@@ -54,6 +70,30 @@
 <script>
     var database = firebase.firestore();
     var ref = database.collection('settings').doc("maintenance_settings");
+    var customerWasOn = false;
+
+    // Customers are told the app is back only when it was in maintenance.
+    function backToCustomers() {
+        return customerWasOn && !$("#isMaintenanceModeForCustomer").is(":checked");
+    }
+
+    function tellCustomers() {
+        var subject = $("#mm_title").val().trim(), message = $("#mm_body").val().trim();
+        if (!backToCustomers() || !$("#mm_notify").is(":checked") || !subject || !message) return Promise.resolve();
+        return $.ajax({
+            method: 'POST',
+            dataType: 'json',
+            url: '{{ route('broadcastnotification') }}',
+            data: { subject: subject, message: message, role: 'customer', _token: '{{ csrf_token() }}' },
+        }).then(function(response) {
+            if (!response.success) throw new Error(response.message);
+            var id = database.collection("tmp").doc().id;
+            return database.collection('notifications').doc(id).set({
+                id: id, message: message, subject: subject, role: 'customer',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        });
+    }
     $(document).ready(function(){
         jQuery("#data-table_processing").show();
         ref.get().then( async function(snapshots){
@@ -64,6 +104,7 @@
           try{
                 if(documentVerification.isMaintenanceModeForCustomer){
                     $("#isMaintenanceModeForCustomer").prop('checked',true);
+                    customerWasOn = true;
                 }
                 if(documentVerification.isMaintenanceModeForDriver){
                     $("#isMaintenanceModeForDriver").prop('checked',true);
@@ -82,6 +123,7 @@
           }
           jQuery("#data-table_processing").hide();
         })
+        $("#isMaintenanceModeForCustomer").on('change', function() { $("#mm_back").toggle(backToCustomers()); });
         $(".edit-setting-btn").click(function(){
         jQuery("#data-table_processing").show();
           var enableCust = $("#isMaintenanceModeForCustomer").is(":checked");
@@ -95,7 +137,11 @@
             'isMaintenanceModeForProvider':enableProvider,
             'isMaintenanceModeForVendor':enableVendor,
             'isMaintenanceModeForWorker':enableWorker,            
-          }).then(function(result) {
+          }).then(tellCustomers).then(function() {
+              window.location.href = '{{ url("settings/app/maintenance")}}';
+          }).catch(function(error) {
+              jQuery("#data-table_processing").hide();
+              alert('Saved, but the notification was not sent: ' + ((error && (error.message || error.statusText)) || 'unknown error') + '. You can send it from Notifications > Send.');
               window.location.href = '{{ url("settings/app/maintenance")}}';
           });
         })

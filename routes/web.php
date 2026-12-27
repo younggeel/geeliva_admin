@@ -102,6 +102,11 @@ Route::middleware(['permission:drivers|approve_drivers|pending_drivers'])->group
     Route::get('/riders', [App\Http\Controllers\RiderController::class, 'index'])->name('riders');
 });
 
+//running message and slide show at the top of the customer app
+Route::middleware(['permission:app-banners-setting'])->group(function () {
+    Route::get('/app-home', [App\Http\Controllers\AppHomeController::class, 'index'])->name('app.home');
+});
+
 //drivers
 Route::middleware(['permission:drivers,drivers'])->group(function () {
     Route::get('/drivers', [App\Http\Controllers\DriverController::class, 'index'])->name('drivers');

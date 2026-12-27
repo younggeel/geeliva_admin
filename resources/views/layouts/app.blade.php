@@ -764,11 +764,11 @@
                     if (Array.isArray(singleImageField)) {
                         for (const field of singleImageField) {
                             const imageUrl = data[field];
-                            if (imageUrl) await deleteImageFromBucket(imageUrl);
+                            if (imageUrl) await deleteImageFromBucket(imageUrl, id);
                         }
                     } else {
                         const imageUrl = data[singleImageField];
-                        if (imageUrl) await deleteImageFromBucket(imageUrl);
+                        if (imageUrl) await deleteImageFromBucket(imageUrl, id);
                     }
                 }
                 // Deleting array image field
@@ -778,7 +778,7 @@
                             const arrayImages = data[field];
                             if (arrayImages && Array.isArray(arrayImages)) {
                                 for (const imageUrl of arrayImages) {
-                                    if (imageUrl) await deleteImageFromBucket(imageUrl);
+                                    if (imageUrl) await deleteImageFromBucket(imageUrl, id);
                                 }
                             }
                         }
@@ -786,7 +786,7 @@
                         const arrayImages = data[arrayImageField];
                         if (arrayImages && Array.isArray(arrayImages)) {
                             for (const imageUrl of arrayImages) {
-                                if (imageUrl) await deleteImageFromBucket(imageUrl);
+                                if (imageUrl) await deleteImageFromBucket(imageUrl, id);
                             }
                         }
                     }
@@ -798,24 +798,24 @@
                     for (let i = 0; i < variants.length; i++) {
                         const variantImageUrl = variants[i].variant_image;
                         if (variantImageUrl) {
-                            await deleteImageFromBucket(variantImageUrl);
+                            await deleteImageFromBucket(variantImageUrl, id);
                         }
                     }
                 }
                 // Handle profile_file_name image deletion
                 const profile_file_name = data[profileImageField] || '';  // profile image field
                 if (profile_file_name) {
-                    await deleteImageFromBucket(profile_file_name);
+                    await deleteImageFromBucket(profile_file_name, id);
                 }
                 // Handle carproof_file_name image deletion
                 const carproof_file_name = data[carProofPictureURL] || '';  // carproof image field
                 if (carproof_file_name) {
-                    await deleteImageFromBucket(carproof_file_name);
+                    await deleteImageFromBucket(carproof_file_name, id);
                 }
                 // Handle driverproof_file_name image deletion
                 const driverproof_file_name = data[driverProofPictureURL] || '';  // driverproof image field
                 if (driverproof_file_name) {
-                    await deleteImageFromBucket(driverproof_file_name);
+                    await deleteImageFromBucket(driverproof_file_name, id);
                 }
                 // Optionally delete the Firestore document after image deletion
                 await docRef.delete();
@@ -825,8 +825,36 @@
             }
         };
 
-        const deleteImageFromBucket = async (imageUrl) => {
+        // A photo file can be shared: a menu copied to another branch, or one picture used
+        // for several dishes. Removing it from one dish or store must not blank the others,
+        // so a file is only deleted when no other dish or store still points to it.
+        const PHOTO_REFERENCES = [
+            ['vendor_products', 'photo', '=='],
+            ['vendor_products', 'photos', 'array-contains'],
+            ['vendors', 'photo', '=='],
+            ['vendors', 'photos', 'array-contains'],
+            ['vendors', 'restaurantMenuPhotos', 'array-contains'],
+        ];
+        // ownerId: the dish or store the photo is being removed from, which may still hold it.
+        const isPhotoUsedElsewhere = async (imageUrl, ownerId) => {
             try {
+                for (const [collection, field, op] of PHOTO_REFERENCES) {
+                    const snap = await database.collection(collection).where(field, op, imageUrl).limit(2).get();
+                    if (snap.docs.some(doc => doc.id !== ownerId)) return true;
+                }
+                return false;
+            } catch (error) {
+                // If we can't tell, keep the file: an unused file costs little, a missing one breaks a page.
+                return true;
+            }
+        };
+
+        const deleteImageFromBucket = async (imageUrl, ownerId) => {
+            try {
+                if (await isPhotoUsedElsewhere(imageUrl, ownerId)) {
+                    console.log("Image kept: still used by another dish or store.");
+                    return;
+                }
                 const storageRef = firebase.storage().ref();
                 // Check if the imageUrl is a full URL or just a child path
                 let oldImageUrlRef;

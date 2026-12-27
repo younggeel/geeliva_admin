@@ -427,6 +427,16 @@ $service_type = @$_COOKIE['service_type'];
             @endif
         @endif
 
+        {{-- Message and slide show of the customer app: shown in every section. --}}
+        @if (in_array('app-banners-setting', $role_has_permission))
+        <li class="nav-subtitle"><span class="nav-subtitle-span">CUSTOMER APP</span></li>
+        <li><a class="waves-effect waves-dark" href="{!! url('app-home') !!}" aria-expanded="false">
+                <i class="ri-megaphone-fill"></i>
+                <span class="hide-menu">App home screen</span>
+            </a>
+        </li>
+        @endif
+
         @if (in_array('general-notifications', $role_has_permission) || in_array('dynamic-notifications', $role_has_permission))
         <li class="nav-subtitle"><span class="nav-subtitle-span">{{ trans('lang.notification_management') }}</span></li>
         @if (in_array('general-notifications', $role_has_permission))

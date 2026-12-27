@@ -943,20 +943,7 @@
                 }));
             }
             if (variantImageToDelete.length > 0) {
-                await Promise.all(variantImageToDelete.map(async (delImage) => {
-                    var delImageUrlRef = await storage.refFromURL(delImage);
-                    imageBucket = delImageUrlRef.bucket;
-                    var envBucket = "<?php echo env('FIREBASE_STORAGE_BUCKET'); ?>";
-                    if (imageBucket == envBucket) {
-                        await delImageUrlRef.delete().then(() => {
-                            console.log("Old file deleted!")
-                        }).catch((error) => {
-                            console.log("ERR File delete ===", error);
-                        });
-                    } else {
-                        console.log('Bucket not matched');
-                    }
-                }));
+                await Promise.all(variantImageToDelete.map((delImage) => deleteImageFromBucket(delImage, vendor_id)));
             }
             return newPhoto;
         }
@@ -1105,19 +1092,8 @@
                 }));
             }
             if (photosToDelete.length > 0) {
-                await Promise.all(photosToDelete.map(async (delImage) => {
-                    imageBucket = delImage.bucket;
-                    var envBucket = "<?php echo env('FIREBASE_STORAGE_BUCKET'); ?>";
-                    if (imageBucket == envBucket) {
-                        await delImage.delete().then(() => {
-                            console.log("Old file deleted!")
-                        }).catch((error) => {
-                            console.log("ERR File delete ===", error);
-                        });
-                    } else {
-                        console.log('Bucket not matched');
-                    }
-                }));
+                // Kept if another dish or store still uses the same file (see layouts/app).
+                await Promise.all(photosToDelete.map((delImage) => deleteImageFromBucket(delImage, vendor_id)));
             }
             return newPhoto;
         }
@@ -1126,7 +1102,7 @@
             var photo_remove = $(this).attr('data-img');
             var status = $(this).attr('data-status');
             if (status == "old") {
-                photosToDelete.push(firebase.storage().refFromURL(photo_remove));
+                photosToDelete.push(photo_remove);
             }
             $("#photo_" + id).remove();
             index = photos.indexOf(photo_remove);

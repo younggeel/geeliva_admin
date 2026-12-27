@@ -1861,7 +1861,7 @@
             $("#photo_" + id).remove();
             var status = $(this).attr('data-status');
             if (status == "old") {
-                galleryImageToDelete.push(firebase.storage().refFromURL(photo_remove));
+                galleryImageToDelete.push(photo_remove);
             }
             index = vendor_photos.indexOf(photo_remove);
             if (index > -1) {
@@ -1880,7 +1880,7 @@
             var photo_remove = $(this).attr('data-img');
             var status = $(this).attr('data-status');
             if (status == "old") {
-                menuImageToDelete.push(firebase.storage().refFromURL(photo_remove));
+                menuImageToDelete.push(photo_remove);
             }
             $("#photo_menu_" + id).remove();
             index = vendor_menu_photos.indexOf(photo_remove);
@@ -2814,22 +2814,8 @@
                 newPhoto = [...newPhoto, ...uploadedPhoto];
             }
             if (galleryImageToDelete.length > 0) {
-                await Promise.all(galleryImageToDelete.map(async (delImage) => {
-
-                    imageBucket = delImage.bucket;
-                    var envBucket = "<?php echo env('FIREBASE_STORAGE_BUCKET'); ?>";
-                    if (imageBucket == envBucket) {
-                        await delImage.delete().then(() => {
-                            console.log("Old file deleted!")
-                        }).catch((error) => {
-                            console.log("ERR File delete ===", error);
-                        });
-                    } else {
-                        console.log('Bucket not matched');
-                    }
-
-                }));
-
+                // Kept if another dish or store still uses the same file (see layouts/app).
+                await Promise.all(galleryImageToDelete.map((delImage) => deleteImageFromBucket(delImage, id)));
             }
             return newPhoto;
         }
@@ -2849,23 +2835,7 @@
                 }));
             }
             if (menuImageToDelete.length > 0) {
-                await Promise.all(menuImageToDelete.map(async (delImage) => {
-
-                    imageBucket = delImage.bucket;
-                    var envBucket = "<?php echo env('FIREBASE_STORAGE_BUCKET'); ?>";
-
-                    if (imageBucket == envBucket) {
-                        await delImage.delete().then(() => {
-                            console.log("Old file deleted!")
-                        }).catch((error) => {
-                            console.log("ERR File delete ===", error);
-                        });
-                    } else {
-                        console.log('Bucket not matched');
-                    }
-
-                }));
-
+                await Promise.all(menuImageToDelete.map((delImage) => deleteImageFromBucket(delImage, id)));
             }
 
             return newPhoto;
